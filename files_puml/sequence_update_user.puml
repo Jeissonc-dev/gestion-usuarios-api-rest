@@ -1,0 +1,91 @@
+@startuml Diagrama de Secuencia - Actualizar Usuario
+
+' Configuración
+autonumber
+skinparam sequenceMessageAlign center
+
+' Participantes
+actor "Cliente API" as Cliente
+participant "UserController" as Controller
+participant "UserService" as Service
+participant "UserRepository" as Repository
+database "MySQL" as DB
+
+' Flujo principal
+Cliente -> Controller: PUT /api/usuarios/{id}\n{nombre, email, rol}
+activate Controller
+
+Controller -> Controller: extraer_user_id()
+Controller -> Controller: validar_request()
+
+Controller -> Service: actualizar_usuario(user_id, nombre, email, rol)
+activate Service
+
+' Validar que el usuario existe
+Service -> Repository: buscar_por_id(user_id)
+activate Repository
+
+Repository -> DB: SELECT * FROM usuarios\nWHERE id = ?
+activate DB
+DB --> Repository: resultado
+deactivate DB
+
+alt Usuario no encontrado
+    Repository --> Service: None
+    deactivate Repository
+    Service --> Controller: UserNotFoundException
+    Controller --> Cliente: HTTP 404 Not Found\n{error: "Usuario no encontrado"}
+else Usuario encontrado
+    Repository --> Service: usuario_actual
+    deactivate Repository
+    
+    ' Validar datos
+    Service -> Service: validar_datos_usuario(nombre, email)
+    
+    alt Datos inválidos
+        Service --> Controller: ValidationException
+        Controller --> Cliente: HTTP 400 Bad Request\n{error: "Datos inválidos"}
+    else Datos válidos
+        
+        ' Verificar email único si cambió
+        alt email != usuario_actual.email
+            Service -> Repository: existe_email(email)
+            activate Repository
+            Repository -> DB: SELECT * FROM usuarios\nWHERE email = ? AND id != ?
+            activate DB
+            DB --> Repository: resultado
+            deactivate DB
+            Repository --> Service: bool (existe)
+            deactivate Repository
+            
+            alt Email ya existe
+                Service --> Controller: DuplicateEmailException
+                Controller --> Cliente: HTTP 409 Conflict\n{error: "Email ya registrado"}
+            end
+        end
+        
+        ' Actualizar usuario
+        Service -> Service: usuario_actual.actualizar_datos(nombre, email, rol)
+        
+        Service -> Repository: actualizar(user_id, usuario_actual)
+        activate Repository
+        
+        Repository -> DB: UPDATE usuarios\nSET nombre=?, email=?, rol=?,\nfecha_actualizacion=NOW()\nWHERE id=?
+        activate DB
+        DB --> Repository: filas_afectadas
+        deactivate DB
+        
+        Repository -> Repository: mapear_resultado()
+        Repository --> Service: usuario_actualizado
+        deactivate Repository
+        
+        Service --> Controller: usuario_actualizado
+        deactivate Service
+        
+        Controller -> Controller: crear_response_json()
+        Controller --> Cliente: HTTP 200 OK\n{id, nombre, email, rol, fecha_actualizacion}
+        deactivate Controller
+    end
+end
+
+@enduml

@@ -1,0 +1,130 @@
+@startuml Diagrama de Clases - Sistema de Gestión de Usuarios
+
+' Configuración de estilo
+skinparam classAttributeIconSize 0
+skinparam class {
+    BackgroundColor White
+    BorderColor Black
+    ArrowColor Black
+}
+
+' Entidad de Dominio
+class Usuario {
+    - id: int
+    - nombre: str
+    - email: str
+    - password: str
+    - rol: str
+    - fecha_creacion: datetime
+    - fecha_actualizacion: datetime
+    --
+    + __init__(nombre, email, password, rol)
+    + to_dict(): dict
+    + validar_email(): bool
+    + actualizar_datos(nombre, email, rol): void
+}
+
+' Capa de Controlador / Router (Frontera)
+class UserController {
+    - user_service: UserService
+    --
+    + __init__(user_service: UserService)
+    + crear_usuario(request: Request): Response
+    + listar_usuarios(): Response
+    + obtener_usuario(user_id: int): Response
+    + actualizar_usuario(user_id: int, request: Request): Response
+    + eliminar_usuario(user_id: int): Response
+}
+
+' Capa de Servicio (Lógica de Negocio)
+class UserService {
+    - user_repository: UserRepository
+    --
+    + __init__(user_repository: UserRepository)
+    + crear_usuario(nombre, email, password, rol): Usuario
+    + listar_usuarios(): List<Usuario>
+    + obtener_usuario_por_id(user_id: int): Usuario
+    + actualizar_usuario(user_id, nombre, email, rol): Usuario
+    + eliminar_usuario(user_id: int): bool
+    + validar_datos_usuario(nombre, email, password): bool
+    + verificar_email_unico(email: str): bool
+    - hashear_password(password: str): str
+}
+
+' Capa de Acceso a Datos (Repository/DAO)
+class UserRepository {
+    - db_connection: Connection
+    --
+    + __init__(db_connection: Connection)
+    + crear(usuario: Usuario): Usuario
+    + buscar_por_id(user_id: int): Usuario
+    + buscar_todos(): List<Usuario>
+    + buscar_por_email(email: str): Usuario
+    + actualizar(user_id: int, usuario: Usuario): Usuario
+    + eliminar(user_id: int): bool
+    + existe_email(email: str): bool
+}
+
+' Clase de Configuración de Base de Datos
+class DatabaseConnection {
+    - host: str
+    - port: int
+    - database: str
+    - user: str
+    - password: str
+    - connection: Connection
+    --
+    + __init__(host, port, database, user, password)
+    + conectar(): Connection
+    + desconectar(): void
+    + obtener_conexion(): Connection
+    + ejecutar_query(query: str, params: tuple): Result
+}
+
+' Clases de Excepciones Personalizadas
+class UserNotFoundException {
+    + __init__(message: str)
+}
+
+class DuplicateEmailException {
+    + __init__(message: str)
+}
+
+class ValidationException {
+    + __init__(message: str)
+}
+
+' Relaciones entre clases
+UserController "1" --> "1" UserService: usa
+UserService "1" --> "1" UserRepository: usa
+UserRepository "1" --> "1" DatabaseConnection: usa
+UserRepository ..> Usuario: crea/manipula
+UserService ..> Usuario: gestiona
+UserController ..> Usuario: recibe/retorna
+
+UserService ..> UserNotFoundException: lanza
+UserService ..> DuplicateEmailException: lanza
+UserService ..> ValidationException: lanza
+
+note right of UserController
+  Capa de Frontera
+  Recibe requests HTTP
+  Retorna responses JSON
+  Maneja errores HTTP
+end note
+
+note right of UserService
+  Capa de Lógica de Negocio
+  Valida datos de entrada
+  Implementa reglas de negocio
+  Coordina operaciones
+end note
+
+note right of UserRepository
+  Capa de Acceso a Datos
+  Interactúa con MySQL
+  Ejecuta consultas SQL
+  Mapea resultados a entidades
+end note
+
+@enduml

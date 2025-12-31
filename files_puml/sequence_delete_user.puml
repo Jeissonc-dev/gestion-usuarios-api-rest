@@ -1,0 +1,78 @@
+@startuml Diagrama de Secuencia - Eliminar Usuario
+
+' Configuración
+autonumber
+skinparam sequenceMessageAlign center
+
+' Participantes
+actor "Cliente API" as Cliente
+participant "UserController" as Controller
+participant "UserService" as Service
+participant "UserRepository" as Repository
+database "MySQL" as DB
+
+' Flujo principal
+Cliente -> Controller: DELETE /api/usuarios/{id}
+activate Controller
+
+Controller -> Controller: extraer_user_id()
+
+Controller -> Service: eliminar_usuario(user_id)
+activate Service
+
+' Verificar que el usuario existe
+Service -> Repository: buscar_por_id(user_id)
+activate Repository
+
+Repository -> DB: SELECT * FROM usuarios\nWHERE id = ?
+activate DB
+DB --> Repository: resultado
+deactivate DB
+
+alt Usuario no encontrado
+    Repository --> Service: None
+    deactivate Repository
+    Service --> Controller: UserNotFoundException
+    Controller --> Cliente: HTTP 404 Not Found\n{error: "Usuario no encontrado"}
+else Usuario encontrado
+    Repository --> Service: usuario
+    deactivate Repository
+    
+    ' Eliminar usuario
+    Service -> Repository: eliminar(user_id)
+    activate Repository
+    
+    Repository -> DB: DELETE FROM usuarios\nWHERE id = ?
+    activate DB
+    
+    alt Eliminación exitosa
+        DB --> Repository: filas_afectadas = 1
+        deactivate DB
+        
+        Repository --> Service: True
+        deactivate Repository
+        
+        Service --> Controller: True
+        deactivate Service
+        
+        Controller --> Cliente: HTTP 200 OK\n{mensaje: "Usuario eliminado", id: user_id}
+        
+    else Error al eliminar
+        DB --> Repository: filas_afectadas = 0
+        Repository --> Service: False
+        Service --> Controller: DatabaseException
+        Controller --> Cliente: HTTP 500 Internal Server Error\n{error: "Error al eliminar usuario"}
+    end
+    
+end
+
+deactivate Controller
+
+note right of Service
+  Opcionalmente se puede implementar
+  "soft delete" (borrado lógico) en lugar
+  de eliminación física, añadiendo un
+  campo "activo" o "fecha_eliminacion"
+end note
+
+@enduml

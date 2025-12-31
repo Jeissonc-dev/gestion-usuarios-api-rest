@@ -1,0 +1,61 @@
+@startuml Diagrama de Secuencia - Listar Usuarios
+
+' Configuración
+autonumber
+skinparam sequenceMessageAlign center
+
+' Participantes
+actor "Cliente API" as Cliente
+participant "UserController" as Controller
+participant "UserService" as Service
+participant "UserRepository" as Repository
+database "MySQL" as DB
+
+' Flujo principal
+Cliente -> Controller: GET /api/usuarios
+activate Controller
+
+Controller -> Service: listar_usuarios()
+activate Service
+
+Service -> Repository: buscar_todos()
+activate Repository
+
+Repository -> DB: SELECT id, nombre, email, rol,\nfecha_creacion, fecha_actualizacion\nFROM usuarios\nORDER BY fecha_creacion DESC
+activate DB
+
+alt Base de datos accesible
+    DB --> Repository: ResultSet (lista de registros)
+    deactivate DB
+    
+    Repository -> Repository: mapear_resultados_a_usuarios()
+    
+    Repository --> Service: List<Usuario>
+    deactivate Repository
+    
+    Service --> Controller: List<Usuario>
+    deactivate Service
+    
+    Controller -> Controller: serializar_usuarios_a_json()
+    
+    alt Lista vacía
+        Controller --> Cliente: HTTP 200 OK\n{usuarios: [], total: 0}
+    else Lista con datos
+        Controller --> Cliente: HTTP 200 OK\n{usuarios: [{id, nombre, email, rol},...], total: n}
+    end
+    
+else Error de base de datos
+    DB --> Repository: SQLException
+    Repository --> Service: DatabaseException
+    Service --> Controller: DatabaseException
+    Controller --> Cliente: HTTP 500 Internal Server Error\n{error: "Error al acceder a la base de datos"}
+end
+
+deactivate Controller
+
+note right of Controller
+  No se incluyen las contraseñas
+  en la respuesta por seguridad
+end note
+
+@enduml

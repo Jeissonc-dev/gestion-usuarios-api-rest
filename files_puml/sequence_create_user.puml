@@ -1,0 +1,74 @@
+@startuml Diagrama de Secuencia - Crear Usuario
+
+' Configuración
+autonumber
+skinparam sequenceMessageAlign center
+
+' Participantes
+actor "Cliente API" as Cliente
+participant "UserController" as Controller
+participant "UserService" as Service
+participant "UserRepository" as Repository
+database "MySQL" as DB
+
+' Flujo principal - Caso exitoso
+Cliente -> Controller: POST /api/usuarios\n{nombre, email, password, rol}
+activate Controller
+
+Controller -> Controller: validar_request()
+
+Controller -> Service: crear_usuario(nombre, email, password, rol)
+activate Service
+
+Service -> Service: validar_datos_usuario(nombre, email, password)
+
+alt Datos inválidos
+    Service --> Controller: ValidationException
+    Controller --> Cliente: HTTP 400 Bad Request\n{error: "Datos inválidos"}
+else Datos válidos
+    
+    Service -> Service: verificar_email_unico(email)
+    Service -> Repository: existe_email(email)
+    activate Repository
+    
+    Repository -> DB: SELECT * FROM usuarios\nWHERE email = ?
+    activate DB
+    DB --> Repository: resultado
+    deactivate DB
+    
+    Repository --> Service: bool (existe)
+    deactivate Repository
+    
+    alt Email ya existe
+        Service --> Controller: DuplicateEmailException
+        Controller --> Cliente: HTTP 409 Conflict\n{error: "Email ya registrado"}
+    else Email único
+        
+        Service -> Service: hashear_password(password)
+        
+        Service -> Service: crear Usuario(nombre, email, password_hash, rol)
+        create participant Usuario
+        Service -> Usuario: new Usuario()
+        
+        Service -> Repository: crear(usuario)
+        activate Repository
+        
+        Repository -> DB: INSERT INTO usuarios\n(nombre, email, password, rol)\nVALUES (?, ?, ?, ?)
+        activate DB
+        DB --> Repository: usuario_id
+        deactivate DB
+        
+        Repository -> Repository: mapear_resultado()
+        Repository --> Service: usuario_creado
+        deactivate Repository
+        
+        Service --> Controller: usuario_creado
+        deactivate Service
+        
+        Controller -> Controller: crear_response_json()
+        Controller --> Cliente: HTTP 201 Created\n{id, nombre, email, rol, fecha_creacion}
+        deactivate Controller
+    end
+end
+
+@enduml

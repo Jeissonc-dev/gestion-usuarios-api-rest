@@ -1,24 +1,24 @@
-# 🚀 API REST - Sistema de Gestión de Usuarios
+#  API REST - Sistema de Gestión de Usuarios
 
 Sistema de gestión de usuarios implementado como API REST con **FastAPI**, **MySQL** y arquitectura backend en capas.
 
-## 📋 Descripción
+##  Descripción
 
 API REST profesional para operaciones CRUD (Crear, Leer, Actualizar, Eliminar) de usuarios, siguiendo mejores prácticas de arquitectura de software con separación clara de responsabilidades.
 
-### ✨ Características Principales
+###  Características Principales
 
-- ✅ **API REST completa** con FastAPI
-- ✅ **Arquitectura en capas** (Controllers, Services, Repositories, Models)
-- ✅ **Base de datos MySQL** con conexión persistente
-- ✅ **Validaciones robustas** a nivel de servicio
-- ✅ **Seguridad**: Hashing de contraseñas con bcrypt
-- ✅ **Manejo de errores** personalizado con excepciones específicas
-- ✅ **Documentación automática** con Swagger UI
-- ✅ **Pool de conexiones** para mejor rendimiento
-- ✅ **Logging** completo de operaciones
+-  **API REST completa** con FastAPI
+-  **Arquitectura en capas** (Controllers, Services, Repositories, Models)
+-  **Base de datos MySQL** con conexión persistente
+-  **Validaciones robustas** a nivel de servicio
+-  **Seguridad**: Hashing de contraseñas con bcrypt
+-  **Manejo de errores** personalizado con excepciones específicas
+-  **Documentación automática** con Swagger UI
+-  **Pool de conexiones** para mejor rendimiento
+-  **Logging** completo de operaciones
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 El proyecto sigue una **arquitectura en capas**:
 
@@ -38,7 +38,7 @@ El proyecto sigue una **arquitectura en capas**:
     └─────────────────┘
 ```
 
-## 📂 Estructura del Proyecto
+##  Estructura del Proyecto
 
 ```
 GestioUsuariosAPI_Rest/
@@ -75,13 +75,13 @@ GestioUsuariosAPI_Rest/
 └── README.md                 # Este archivo
 ```
 
-## 🔧 Requisitos Previos
+##  Requisitos Previos
 
 - Python 3.8 o superior
 - MySQL 8.0 o superior
 - pip (gestor de paquetes de Python)
 
-## ⚙️ Instalación
+##  Instalación
 
 ### 1. Clonar el repositorio
 
@@ -139,15 +139,15 @@ python main.py
 
 La API estará disponible en: `http://localhost:8000`
 
-## 📚 Documentación de la API
+##  Documentación de la API
 
 ### Swagger UI (interactiva)
-🔗 http://localhost:8000/docs
+ http://localhost:8000/docs
 
 ### ReDoc (alternativa)
-🔗 http://localhost:8000/redoc
+ http://localhost:8000/redoc
 
-## 🔌 Endpoints Disponibles
+##  Endpoints Disponibles
 
 ### **GET** `/api/usuarios`
 Lista todos los usuarios
@@ -205,13 +205,13 @@ Elimina un usuario
 
 **Respuesta:** `200 OK` | `404 Not Found`
 
-## 🧪 Pruebas con Postman
+##  Pruebas con Postman
 
 1. Importar colección de Postman (crear archivo `postman_collection.json`)
 2. Configurar variable de entorno `base_url` = `http://localhost:8000`
 3. Ejecutar requests según los endpoints documentados
 
-## 📊 Diagramas UML
+##  Diagramas UML
 
 El proyecto incluye diagramas UML completos en formato PlantUML:
 
@@ -224,23 +224,23 @@ El proyecto incluye diagramas UML completos en formato PlantUML:
 
 Ver `README_DIAGRAMS.md` para más detalles.
 
-## 🔐 Seguridad
+##  Seguridad
 
-- ✅ Contraseñas hasheadas con bcrypt (nunca se almacenan en texto plano)
-- ✅ Validación de datos de entrada
-- ✅ Protección SQL injection mediante queries parametrizadas
-- ✅ Manejo seguro de excepciones
-- ✅ CORS configurable
+-  Contraseñas hasheadas con bcrypt (nunca se almacenan en texto plano)
+-  Validación de datos de entrada
+-  Protección SQL injection mediante queries parametrizadas
+-  Manejo seguro de excepciones
+-  CORS configurable
 
-## 📝 Validaciones Implementadas
+##  Validaciones Implementadas
 
-- ✅ Email único en el sistema
-- ✅ Formato de email válido
-- ✅ Campos obligatorios (nombre, email, password, rol)
-- ✅ Longitud mínima/máxima de campos
-- ✅ Verificación de existencia antes de actualizar/eliminar
+-  Email único en el sistema
+-  Formato de email válido
+-  Campos obligatorios (nombre, email, password, rol)
+-  Longitud mínima/máxima de campos
+-  Verificación de existencia antes de actualizar/eliminar
 
-## 🛠️ Tecnologías Utilizadas
+##  Tecnologías Utilizadas
 
 | Tecnología | Versión | Propósito |
 |-----------|---------|-----------|
@@ -251,14 +251,14 @@ Ver `README_DIAGRAMS.md` para más detalles.
 | bcrypt | 4.1.2 | Hashing de contraseñas |
 | uvicorn | 0.27.0 | Servidor ASGI |
 
-## 📖 Patrones de Diseño
+##  Patrones de Diseño
 
 - **Repository Pattern**: Abstracción de acceso a datos
 - **Service Layer**: Lógica de negocio centralizada
 - **Dependency Injection**: Gestión de dependencias con FastAPI
 - **DTO Pattern**: Esquemas Pydantic para transferencia de datos
 
-## 🚀 Próximos Pasos / Mejoras
+##  Próximos Pasos / Mejoras
 
 - [ ] Autenticación JWT
 - [ ] Paginación en listado de usuarios
@@ -269,7 +269,7 @@ Ver `README_DIAGRAMS.md` para más detalles.
 - [ ] Rate limiting
 - [ ] Cache con Redis
 
-## 🤝 Contribución
+##  Contribución
 
 Las contribuciones son bienvenidas. Por favor:
 
@@ -279,11 +279,11 @@ Las contribuciones son bienvenidas. Por favor:
 4. Push a la rama (`git push origin feature/AmazingFeature`)
 5. Abre un Pull Request
 
-## 📄 Licencia
+##  Licencia
 
 Este proyecto es un ejemplo de arquitectura backend.
 
-## 👨‍💻 Autor
+##  Autor
 
 Jeissonc-dev - Arquitectura en Capas
 
